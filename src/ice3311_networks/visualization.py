@@ -10,6 +10,7 @@ matplotlib.use("Agg")  # Run on servers or terminals without a display.
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.collections import LineCollection
+from matplotlib.ticker import MaxNLocator, NullFormatter
 
 from ice3311_networks.metrics import NetworkStatistics
 from ice3311_networks.models import Graph
@@ -42,6 +43,8 @@ def force_layout(graph: Graph, seed: int, iterations: int = 180) -> np.ndarray:
         temperature = 0.12 * (1.0 - step / iterations)
         positions += displacement / norms[:, None] * np.minimum(norms, temperature)[:, None]
         positions -= positions.mean(axis=0)
+        # Bound the drawing area so an isolated node cannot shrink the main component.
+        positions = np.clip(positions, -1.0, 1.0)
     return positions / max(np.max(np.abs(positions)).item(), 1e-9)
 
 
@@ -98,6 +101,7 @@ def save_degree_figure(statistics: dict[str, NetworkStatistics], output: Path, p
             ax.plot(k, theory, "o-", color="#d4483b", markersize=3, label="Binomial theory")
         ax.set(title=f"{name}: degree distribution", xlabel="Degree k", ylabel="P(k)")
         ax.legend(fontsize=8)
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
     ba = statistics["BA"]
     positive = [(k, pk) for k, pk in ba.degree_probabilities.items() if k > 0 and pk > 0]
     axes[2].loglog(
@@ -114,6 +118,8 @@ def save_degree_figure(statistics: dict[str, NetworkStatistics], output: Path, p
     )
     axes[2].set(title="BA: log-log view", xlabel="Degree k (log)", ylabel="P(k) (log)")
     axes[2].legend(fontsize=8)
+    axes[2].set_xticks([3, 10, 30], labels=["3", "10", "30"])
+    axes[2].xaxis.set_minor_formatter(NullFormatter())
     for ax in axes:
         ax.grid(alpha=0.2, axis="y")
         ax.set_axisbelow(True)
