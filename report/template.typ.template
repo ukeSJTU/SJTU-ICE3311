@@ -1,0 +1,72 @@
+// Pandoc template for the coursework PDF; no external Typst packages.
+#set document(title: "ER 随机网络与 BA 无标度网络的生成及结构特征分析")
+#set page(
+  paper: "a4",
+  margin: (left: 22mm, right: 22mm, top: 22mm, bottom: 21mm),
+  header: context {
+    if counter(page).get().first() > 1 {
+      text(font: "PingFang SC", size: 8pt, fill: rgb("#6b7280"))[
+        网络模型实验报告 #h(1fr) ER / BA
+      ]
+      v(3pt)
+      line(length: 100%, stroke: 0.4pt + rgb("#d1d5db"))
+    }
+  },
+  footer: context align(center, text(size: 9pt, fill: rgb("#6b7280"))[
+    #counter(page).display("1")
+  ]),
+)
+#set text(
+  font: ("Libertinus Serif", "Songti SC"),
+  size: 10.5pt,
+  lang: "zh",
+  region: "CN",
+  fill: rgb("#20252b"),
+)
+#set par(justify: true, leading: 0.65em, spacing: 0.8em)
+#set heading(numbering: none)
+#set math.equation(numbering: none)
+#show math.equation: set text(font: "New Computer Modern Math")
+#show math.equation.where(block: true): set block(above: 0.85em, below: 0.85em)
+#show heading: set text(font: ("PingFang SC", "Libertinus Serif"), weight: "semibold")
+#show heading.where(level: 1): it => block(
+  above: 4pt, below: 16pt, width: 100%,
+  align(center, text(size: 19pt, it.body)),
+)
+#show heading.where(level: 2): set text(size: 14pt)
+#show heading.where(level: 2): set block(above: 1.35em, below: 0.7em)
+#show heading.where(level: 3): set text(size: 11.5pt)
+#show heading.where(level: 3): set block(above: 1.05em, below: 0.55em)
+#show heading.where(level: 4): set text(size: 10.5pt)
+#show heading.where(level: 4): set block(above: 1em, below: 0.5em)
+#set list(indent: 1.2em, body-indent: 0.5em, spacing: 0.4em)
+#set enum(indent: 1.2em, body-indent: 0.5em, spacing: 0.4em)
+#show raw: set text(
+  font: ("JetBrainsMono NF", "PingFang SC"), size: 8pt,
+  ligatures: false, features: ("calt": 0, "liga": 0),
+)
+#show raw.where(block: false): set text(fill: rgb("#374151"))
+#show raw.where(block: true): it => {
+  set par(justify: false, leading: 0.35em, spacing: 0pt)
+  block(
+    width: 100%, breakable: true,
+    fill: rgb("#f6f8fa"), stroke: 0.4pt + rgb("#e1e5ea"),
+    radius: 3pt, inset: 9pt, above: 8pt, below: 9pt,
+    it,
+  )
+}
+#set table(
+  inset: (x: 7pt, y: 6pt),
+  stroke: (x: none, y: 0.4pt + rgb("#d9dfe6")),
+  fill: (x, y) => if y == 0 { rgb("#edf1f5") } else { none },
+)
+#set table.hline(stroke: 0.6pt + rgb("#b8c2cf"))
+#show table: set text(size: 9pt)
+#show table: set par(justify: false, leading: 0.4em)
+#show table.cell.where(y: 0): set text(font: "PingFang SC", weight: "semibold")
+#set figure(gap: 6pt)
+#show figure.where(kind: table): set block(breakable: true)
+#show image: set image(width: 100%)
+#show link: set text(fill: rgb("#24577a"))
+
+$body$
