@@ -20,19 +20,12 @@ uv run er-ba-models
 uv run er-ba-models --output /path/to/results
 ```
 
-## 测试与检查
+## 代码检查
 
 ```bash
-uv run pytest
 uv run ruff check .
 uv run ruff format --check .
 uv run ty check
-```
-
-完整验证（包含 ty 类型检查、测试覆盖率和两次独立运行的一致性检查）：
-
-```bash
-uv run python scripts/validate.py
 ```
 
 ## 代码结构
@@ -43,8 +36,6 @@ src/er_ba_models/
   metrics.py         度分布、聚集系数、BFS 与统计汇总
   visualization.py   力导向布局、网络可视化与度分布图
   experiment.py      参数、命令入口及 CSV/JSON 导出
- tests/              已知答案、边界、结构与端到端测试
- scripts/validate.py 完整验证入口
  pyproject.toml      uv 项目配置
  uv.lock             依赖锁定
 ```
