@@ -1,0 +1,23 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+
+# Local caches and temporary document builds
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.cache/
+.DS_Store
+
+# Original course materials remain local, unchanged
+/第一讲网络科学发展简史和理论基础.pdf
+/第二讲网络搜索算法.pdf
+/第三讲网络模型.pdf

@@ -1,0 +1,29 @@
+[project]
+name = "ice3311-networks"
+version = "0.1.0"
+description = "From-scratch ER and BA network coursework with reproducible reports"
+readme = "README.md"
+authors = [
+    { name = "ukeSJTU", email = "151891730+ukeSJTU@users.noreply.github.com" }
+]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.4",
+]
+
+[project.scripts]
+ice3311-networks = "ice3311_networks.experiment:main"
+
+[build-system]
+requires = ["uv_build>=0.12.9,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pymupdf>=1.26,<2",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "python-docx>=1.2.0",
+    "ruff>=0.17.3",
+]
