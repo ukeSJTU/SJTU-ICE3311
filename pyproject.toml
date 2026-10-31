@@ -2,7 +2,6 @@
 name = "er-ba-models"
 version = "0.1.0"
 description = "From-scratch ER and BA network coursework with reproducible experiments"
-readme = "README.md"
 authors = [
     { name = "ukeSJTU", email = "151891730+ukeSJTU@users.noreply.github.com" }
 ]
