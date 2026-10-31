@@ -1,4 +1,6 @@
-# Assignment 2：ER 与 BA 网络
+# er-ba-models
+
+Assignment 2：ER 随机网络与 BA 无标度网络。
 
 Python 3.12 + uv。网络生成、优先连接抽样、聚集系数、度分布、BFS 和力导向布局均为手写实现，不依赖 NetworkX。
 
@@ -9,13 +11,13 @@ Python 3.12 + uv。网络生成、优先连接抽样、聚集系数、度分布�
 ```bash
 cd assignment-2
 uv sync --locked
-uv run ice3311-networks
+uv run er-ba-models
 ```
 
 程序默认将网络数据、统计结果和图片生成到 `results/`，该目录不纳入版本管理。可以指定其他输出目录：
 
 ```bash
-uv run ice3311-networks --output /path/to/results
+uv run er-ba-models --output /path/to/results
 ```
 
 ## 测试与检查
@@ -24,9 +26,10 @@ uv run ice3311-networks --output /path/to/results
 uv run pytest
 uv run ruff check .
 uv run ruff format --check .
+uv run ty check
 ```
 
-完整验证（包含覆盖率和两次独立运行的一致性检查）：
+完整验证（包含 ty 类型检查、测试覆盖率和两次独立运行的一致性检查）：
 
 ```bash
 uv run python scripts/validate.py
@@ -35,7 +38,7 @@ uv run python scripts/validate.py
 ## 代码结构
 
 ```text
-src/ice3311_networks/
+src/er_ba_models/
   models.py          ER、BA、加权无放回抽样与图校验
   metrics.py         度分布、聚集系数、BFS 与统计汇总
   visualization.py   力导向布局、网络可视化与度分布图

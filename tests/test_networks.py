@@ -9,14 +9,14 @@ from random import Random
 
 import pytest
 
-from ice3311_networks.experiment import check_statistics, export_graph
-from ice3311_networks.metrics import (
+from er_ba_models.experiment import check_statistics, export_graph
+from er_ba_models.metrics import (
     bfs_distances,
     clustering_coefficients,
     degree_distribution,
     measure_network,
 )
-from ice3311_networks.models import (
+from er_ba_models.models import (
     generate_ba,
     generate_er,
     validate_graph,
@@ -175,7 +175,7 @@ def test_csv_exports_and_sanity_checks(tmp_path):
 
 
 def test_runtime_imports_have_no_network_library():
-    root = Path(__file__).resolve().parents[1] / "src" / "ice3311_networks"
+    root = Path(__file__).resolve().parents[1] / "src" / "er_ba_models"
     forbidden = {"networkx", "igraph", "graph_tool", "scipy"}
     for path in root.glob("*.py"):
         for node in ast.walk(ast.parse(path.read_text())):

@@ -20,16 +20,17 @@ def main() -> None:
     commands = [
         [sys.executable, "-m", "ruff", "check", "."],
         [sys.executable, "-m", "ruff", "format", "--check", "."],
+        [sys.executable, "-m", "ty", "check"],
         [
             sys.executable,
             "-m",
             "pytest",
-            "--cov=ice3311_networks",
+            "--cov=er_ba_models",
             "--cov-report=term-missing",
             "--cov-report=json:.cache/coverage.json",
             "--junitxml=results/test-results.xml",
         ],
-        [sys.executable, "-m", "ice3311_networks.experiment"],
+        [sys.executable, "-m", "er_ba_models.experiment"],
     ]
     with (output / "validation.log").open("w", encoding="utf-8") as log:
         for command in commands:
@@ -43,10 +44,10 @@ def main() -> None:
             print(completed.stdout, end="")
             if completed.returncode:
                 raise RuntimeError(f"Validation command failed: {command[2:]}\n{completed.stderr}")
-        with tempfile.TemporaryDirectory(prefix="ice3311-repeat-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="er-ba-models-repeat-") as temporary:
             repeated = Path(temporary)
             subprocess.run(
-                [sys.executable, "-m", "ice3311_networks.experiment", "--output", str(repeated)],
+                [sys.executable, "-m", "er_ba_models.experiment", "--output", str(repeated)],
                 cwd=ROOT,
                 text=True,
                 check=True,
@@ -72,14 +73,15 @@ def main() -> None:
         "errors": sum(int(suite.attrib["errors"]) for suite in suites),
         "skipped": sum(int(suite.attrib["skipped"]) for suite in suites),
         "coverage_percent": coverage["totals"]["percent_covered"],
-        "models_coverage_percent": coverage["files"]["src/ice3311_networks/models.py"]["summary"][
+        "models_coverage_percent": coverage["files"]["src/er_ba_models/models.py"]["summary"][
             "percent_covered"
         ],
-        "metrics_coverage_percent": coverage["files"]["src/ice3311_networks/metrics.py"]["summary"][
+        "metrics_coverage_percent": coverage["files"]["src/er_ba_models/metrics.py"]["summary"][
             "percent_covered"
         ],
         "ruff_check": "passed",
         "ruff_format": "passed",
+        "ty_check": "passed",
         "repeat_run_identical": True,
         "artifact_sha256": hashes,
     }

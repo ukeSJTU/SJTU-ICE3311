@@ -10,9 +10,9 @@ from importlib.metadata import version
 from pathlib import Path
 from random import Random
 
-from ice3311_networks.metrics import NetworkStatistics, measure_network
-from ice3311_networks.models import Graph, generate_ba, generate_er
-from ice3311_networks.visualization import save_degree_figure, save_network_figure
+from er_ba_models.metrics import NetworkStatistics, measure_network
+from er_ba_models.models import Graph, generate_ba, generate_er
+from er_ba_models.visualization import save_degree_figure, save_network_figure
 
 NODE_COUNT = 500
 TARGET_MEAN_DEGREE = 6

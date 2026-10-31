@@ -3,7 +3,7 @@
 from collections import deque
 from dataclasses import dataclass
 
-from ice3311_networks.models import Graph, validate_graph
+from er_ba_models.models import Graph, validate_graph
 
 
 @dataclass(frozen=True)

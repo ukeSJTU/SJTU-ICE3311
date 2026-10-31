@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from ice3311_networks.visualization import force_layout
+from er_ba_models.visualization import force_layout
 
 
 @pytest.mark.parametrize("graph", [[set()], [set(), set()], [{1}, {0, 2}, {1}]])

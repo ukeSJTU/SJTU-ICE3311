@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from ice3311_networks.experiment import check_statistics, main
-from ice3311_networks.metrics import measure_network
+from er_ba_models.experiment import check_statistics, main
+from er_ba_models.metrics import measure_network
 
 
 @pytest.mark.parametrize(
@@ -29,7 +29,7 @@ def test_defensive_checks_detect_corruption(changes):
 
 
 def test_full_cli_writes_correct_graphs_figures_and_provenance(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr("sys.argv", ["ice3311-networks", "--output", str(tmp_path)])
+    monkeypatch.setattr("sys.argv", ["er-ba-models", "--output", str(tmp_path)])
     main()
     result = json.loads((tmp_path / "results.json").read_text())
     assert "ER: N=500" in capsys.readouterr().out
@@ -56,6 +56,6 @@ def test_full_cli_writes_correct_graphs_figures_and_provenance(tmp_path, monkeyp
         with Image.open(tmp_path / filename) as image:
             assert image.width >= 3000
             image.verify()
-    source = Path(__file__).resolve().parents[1] / "src" / "ice3311_networks"
+    source = Path(__file__).resolve().parents[1] / "src" / "er_ba_models"
     for filename, expected_hash in result["source_sha256"].items():
         assert hashlib.sha256((source / filename).read_bytes()).hexdigest() == expected_hash

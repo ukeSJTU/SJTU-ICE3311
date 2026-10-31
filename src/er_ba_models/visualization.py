@@ -12,8 +12,8 @@ import numpy as np
 from matplotlib.collections import LineCollection
 from matplotlib.ticker import MaxNLocator, NullFormatter
 
-from ice3311_networks.metrics import NetworkStatistics
-from ice3311_networks.models import Graph
+from er_ba_models.metrics import NetworkStatistics
+from er_ba_models.models import Graph
 
 
 def force_layout(graph: Graph, seed: int, iterations: int = 180) -> np.ndarray:

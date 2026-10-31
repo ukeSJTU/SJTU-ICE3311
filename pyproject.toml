@@ -1,5 +1,5 @@
 [project]
-name = "ice3311-networks"
+name = "er-ba-models"
 version = "0.1.0"
 description = "From-scratch ER and BA network coursework with reproducible experiments"
 readme = "README.md"
@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.scripts]
-ice3311-networks = "ice3311_networks.experiment:main"
+er-ba-models = "er_ba_models.experiment:main"
 
 [build-system]
 requires = ["uv_build>=0.12.9,<0.13.0"]
@@ -24,4 +24,5 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.3",
+    "ty>=0.0.95",
 ]
