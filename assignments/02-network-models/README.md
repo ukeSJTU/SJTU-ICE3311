@@ -280,7 +280,7 @@ BA 网络中低度节点占比较高，度增大时节点数量总体减少，�
 在已安装 uv 的环境中，进入项目目录后运行：
 
 ```bash
-cd assignment-2
+cd assignments/02-network-models
 uv sync --frozen
 uv run er-ba-models --output results
 ```

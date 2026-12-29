@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from any working directory: bash /path/to/assignment-2/report/export.sh
+# From the course repository root: bash assignments/02-network-models/report/export.sh
 set -euo pipefail
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$project_root"

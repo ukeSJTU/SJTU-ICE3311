@@ -13,4 +13,7 @@ wheels/
 .DS_Store
 
 # Generated experiment outputs
-/results/
+/assignments/02-network-models/results/
+
+# Office temporary files
+~$*
