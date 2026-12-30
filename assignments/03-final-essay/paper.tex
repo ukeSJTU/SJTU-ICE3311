@@ -1,0 +1,319 @@
+% !TeX program = xelatex
+% latexmk -xelatex -outdir=build/paper paper.tex
+% 基于 SJTUG 的 sjtuarticle 文档类。
+\documentclass[lang=zh,cjk-font=fandol,oneside]{sjtuarticle}
+\usepackage{tikz,etoolbox,booktabs,float}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={智能仓储中 RFID 盘点的效率与准确性分析},
+  pdfauthor={吕明熹},pdfsubject={ICE3311 智能物联网课程论文}}
+\title{智能仓储中 RFID 盘点的效率与准确性分析}
+\subject{《智能物联网》课程论文}
+\author{吕明熹\qquad 523030910081}
+\date{}
+\keywords{射频识别,智能仓储,库存盘点,账实核对,成本分析}
+% 两张图均使用靛蓝与朱橙。
+\definecolor{staticBlue}{HTML}{3C5488}
+\definecolor{rotOrange}{HTML}{F39B7F}
+\ctexset{section={format=\raggedright\zihao{4}\sffamily\bfseries,
+  aftername={.\enspace},beforeskip=11pt,afterskip=4pt},
+  subsection={format=\raggedright\zihao{-4}\sffamily\bfseries,
+  aftername={\enspace},beforeskip=7pt,afterskip=3pt}}
+\geometry{letterpaper,margin=1in,headheight=39pt,headsep=19pt}
+\fancyhead[R]{ICE3311\quad 《智能物联网》课程论文}
+\setlength{\intextsep}{6pt}
+\captionsetup{skip=4pt}
+\setlength{\textfloatsep}{9pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\newcommand{\src}[1]{\textsuperscript{\cite{#1}}}
+\begin{document}
+\makeatletter
+\begin{center}
+  {\zihao{2}\bfseries\sffamily \@title\par}
+  \vspace{5pt}
+  {\zihao{5}\@author\par}
+\end{center}
+\makeatother
+\begin{abstract}
+射频识别（RFID）技术能够实现货物标签的非接触式批量识别，有助于提高仓储盘点效率。复杂仓储环境中的标签漏读与串读会影响库存核验的准确性。本文基于已有仓储应用案例与标签读取实验的研究结果，分析 RFID 盘点的作业效率及其影响因素，建立基于货箱编码集合的库存核对模型与盘点成本模型。既有仓储案例显示，在各盘点 5,000 件货物的条件下，采用 RFID 与条形码的两座仓库分别耗时 5 分钟和 60 分钟。进一步分析表明，逐箱编码核对能够识别总量核对所遗漏的编码差异。RFID 的经济效益取决于初次扫描节省的人工成本能否覆盖异常复核、设备投入及标签耗材等新增费用。
+\end{abstract}
+
+\section{背景介绍}
+
+库存盘点是仓储管理中的基础环节，其准确性直接影响库存补充、订单履行与货物调度。仓库管理系统（Warehouse Management System，WMS）依据入库、出库和移库记录维护库存信息。当移库操作未及时登记时，即使全仓库存总量保持正确，各库位的账面记录仍可能与实际存放情况存在偏差。因此，库存盘点需要同时核验货物数量及其存放位置。
+
+传统条形码盘点依赖光学识别，通常需要工作人员逐件定位并扫描条码。在货物密集堆放的环境中，标签遮挡会增加盘点所需的操作时间。射频识别（Radio Frequency Identification，RFID）技术利用射频信号实现非接触式识别，无需标签与阅读器之间保持光学视距，并支持多标签识别，有助于提高库存信息的采集效率。与此同时，标签漏读与邻区串读可能造成采集结果与实际库存之间的偏差，增加后续复核工作量。
+
+Zhang 等\src{zhangReview2025}在供应链 RFID 应用的系统综述中指出，信息系统集成与成本效益是影响 RFID 技术部署的重要因素。本文基于 Zhang\src{zhangWarehouse2026}报道的仓储应用案例及相关标签读取实验，分析 RFID 盘点的作业效率与识别准确性，并通过构建货箱编码核对模型和盘点成本模型，探讨 RFID 技术在仓储盘点中的适用条件。
+
+\section{关键问题}
+
+\subsection{RFID 标签的漏读与串读问题}
+
+在超高频（Ultra High Frequency，UHF）RFID 系统中，标签的识别性能受到天线辐射特性、标签朝向、货物材质及堆放方式等因素的影响。当无源标签接收的射频能量不足或返回信号过弱时，阅读器可能无法识别目标标签，产生漏读。另一方面，阅读器的有效识别范围可能超出指定盘点区域，使相邻库位的标签被同时识别，产生串读。
+
+提高阅读器发射功率有助于改善密集堆放环境下的标签识别性能，但也会增加非目标区域标签被读取的风险\src{arai2023}。Iorga 等\src{iorga2026}在线束零部件仓储实验中发现，标签朝向对有效读取距离具有明显影响。因此，如何在提高目标标签读取率的同时控制邻区串读，是 RFID 仓储盘点面临的关键技术问题。
+
+\subsection{库存数量与货物编码的一致性问题}
+\label{sec:inventory-example}
+
+标签读取率反映成功识别的目标标签数占目标标签总数的比例，账实一致性则反映库存记录与实际货物数量及存放位置的符合程度。库存交易记录差错与 RFID 跟踪失败均可能影响库存管理决策\src{shahrabi2023}。
+
+设某库区实际存放 100 箱货物，每箱绑定唯一的电子标签，且账面库存与实物完全一致。若阅读器漏读本区一个标签，同时误读邻区一个标签，去重后的编码总数仍为 100，目标标签读取率为 99\%，实际库存数量偏差为零。此时，漏读与串读造成的数量偏差相互抵消，仅通过总量核对无法发现这两项识别异常。
+
+因此，RFID 盘点需要在统一的时间和空间范围内核对货物编码，并结合库存业务记录区分标签识别误差与实际库存差异。
+
+\section{解决方案}
+
+\subsection{RFID 识别原理与盘点系统构建}
+
+RFID 仓储盘点系统主要由电子标签、阅读器、天线和仓库管理系统组成。电子标签用于标识货物，阅读器通过天线与标签进行无线通信，仓库管理系统负责关联货物信息并完成库存核对。
+
+不同工作频段的 RFID 系统具有不同的能量传输与通信方式。Zhang\src{zhangWarehouse2026}报道的仓储案例采用工作频率为 13.56\,MHz 的高频（High Frequency，HF）RFID 系统，遵循 ISO/IEC 14443 Type A 协议，文中给出的标签读取距离为 10\,cm。无源高频标签通过近场电感耦合获取能量，并利用负载调制向阅读器回传数据\src{iso14443}。无源 UHF 标签则可在远场条件下通过反向散射传输数据，适用于较远距离的批量识别。
+
+当多个标签同时响应阅读器时，返回信号可能发生碰撞，影响标签识别效率。GS1 Gen2 协议采用基于随机时隙的防碰撞机制，阅读器通过参数 $Q$ 设置初始时隙数量，各标签在 $2^Q$ 个时隙中随机选择响应时隙。阅读器依次识别成功响应的标签，并通过后续盘存轮次继续识别剩余标签\src{gs1gen2}。
+
+固定式阅读器可在出入库通道连续采集编码，手持设备便于在货架间换向补扫。在系统部署过程中，可在目标库位及相邻库位布置已知编码的标签，调整天线位置与发射功率，通过统计漏读数和串读数确定合适的读取参数。货物入库时，将标签编码与箱号、货物品种、装箱数量及库位信息绑定。盘点过程中，阅读器将标签编码、读取时间和天线编号上传至 WMS，为后续库存核对提供数据依据。对于已拆箱的货物，还需单独核验箱内剩余数量。
+
+\subsection{基于编码集合的库存核对与异常复核}
+
+假设每个货箱均绑定唯一的 RFID 标签编码，且盘点期间标签与货箱的对应关系保持不变。以指定库区为盘点单位，设基准时刻 WMS 中记录的货箱编码集合为 $E$，现场采集并去重后的货箱编码集合为 $R$。对于盘点期间发生的入库、出库及移库操作，系统依据业务记录和标签读取时间对现场数据进行校正，使两个集合对应同一库存基准时刻。
+
+根据账面记录与现场读取结果之间的关系，将货箱编码划分为以下三类。
+\begin{equation}
+  \begin{aligned}
+    M &= E\cap R,\\
+    U &= E\setminus R,\\
+    X &= R\setminus E.
+  \end{aligned}
+  \label{eq:sets}
+\end{equation}
+其中，$M$ 为账面记录与现场读取结果相匹配的编码集合，$U$ 为账面存在但现场未读取的编码集合，$X$ 为现场读取但未列入本区账面清单的编码集合。
+
+设 $\Delta$ 为现场读取编码数与账面编码数之差，$N$ 为两个集合中不匹配的编码总数，则有
+\begin{equation}
+  \begin{aligned}
+    \Delta &= |R|-|E|=|X|-|U|,\\
+    N &= |U|+|X|.
+  \end{aligned}
+  \label{eq:check}
+\end{equation}
+由式~\eqref{eq:check} 可得 $N\geq|\Delta|$，即编码总数之差的绝对值仅为实际编码差异数量的下界。当 $|U|=|X|=k$ 时，$\Delta=0$，而 $N=2k$。此时，现场读取数量与账面数量完全一致，仍存在 $2k$ 个需要进一步核验的差异编码。
+
+本文在文献\cite{zhangWarehouse2026}图 2 的盘点核对环节中引入编码集合比对。图~\ref{fig:inventory} 给出了各类编码与复核方式的对应关系。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  setname/.style={font=\sffamily\zihao{5},inner sep=1pt},
+  formula/.style={font=\fontsize{14bp}{15bp}\selectfont,inner sep=0pt},
+  meaning/.style={font=\sffamily\zihao{5},inner sep=0pt},
+  action/.style={font=\zihao{5},text=black!88,inner sep=1pt},
+  guide/.style={draw=black!55,line width=.5pt,-{Stealth[length=1.45mm,width=1.3mm]}}]
+  \def\ledger{(-2.30,0) ellipse [x radius=4.10cm,y radius=2.27cm]}
+  \def\observed{(2.30,0) ellipse [x radius=4.10cm,y radius=2.27cm]}
+  \fill[staticBlue!11] \ledger;
+  \fill[rotOrange!20] \observed;
+  \begin{scope}
+    \clip \ledger;
+    \fill[staticBlue!57!rotOrange!25] \observed;
+  \end{scope}
+  \draw[staticBlue,line width=.9pt] \ledger;
+  \draw[rotOrange!90!black,line width=.9pt] \observed;
+  \node[setname,text=staticBlue] at (-2.40,2.69) {账面编码集合 $E$};
+  \node[setname,text=rotOrange!58!black] at (2.40,2.69) {现场编码集合 $R$};
+  \node[formula,text=staticBlue] at (-4.0,.24) {$U=E\setminus R$};
+  \node[formula,text=black!86] at (0,.24) {$M=E\cap R$};
+  \node[formula,text=rotOrange!55!black] at (4.0,.24) {$X=R\setminus E$};
+  \node[meaning] at (-4.0,-.40) {应读未读};
+  \node[meaning] at (0,-.40) {编码匹配};
+  \node[meaning] at (4.0,-.40) {清单外编码};
+  \draw[guide] (-4,-2.16) -- (-4,-2.78);
+  \draw[guide] (0,-1.98) -- (0,-2.78);
+  \draw[guide] (4,-2.16) -- (4,-2.78);
+  \node[action] at (-4,-3.14) {换向补扫，核实实物};
+  \node[action] at (0,-3.14) {检查跨区重复读取};
+  \node[action] at (4,-3.14) {定位货箱，查移库单};
+\end{tikzpicture}
+\caption{账面编码与现场编码的集合关系及复核方式}
+\label{fig:inventory}
+\end{figure}
+
+对于集合 $M$ 中的编码，系统检查同一盘点周期内的跨区重复读取记录。对于集合 $U$ 中的编码，通过调整阅读器位置和天线方向进行补扫，必要时结合货箱条码及出入库记录核实货物状态。对于集合 $X$ 中的编码，则通过现场定位及移库记录核查，判断异常是否由邻区串读、货物错放或业务记录缺失引起。经复核确认后，分别修正标签读取记录或更新库存信息。
+
+\subsection{仓储盘点成本模型}
+
+RFID 技术能够减少逐件扫描所需的操作时间，但系统部署、电子标签采购及异常复核也会产生额外成本。已有研究表明，系统集成成本、标签费用及库存盘点频次是影响 RFID 应用经济性的重要因素\src{zhangReview2025,shahrabi2023}。为比较 RFID 与条形码盘点方案的经济性，本文建立单轮平均盘点成本模型。
+
+假设两种方案具有相同的核算周期、库存规模、盘点频次及库存核验标准，且盘点人员的单位人工成本相同。设 $j\in\{\mathrm{RFID},\mathrm{BC}\}$ 分别表示 RFID 方案和条形码方案，则方案 $j$ 的单轮平均盘点成本为
+\begin{equation}
+  C_j=\frac{F_j}{n}+V_j+w\left(T_{s,j}+T_{r,j}\right).
+  \label{eq:cost}
+\end{equation}
+其中，$F_j$ 为核算周期内归属于盘点业务的固定费用，包括设备折旧、系统集成及人员培训等费用，$n$ 为核算周期内的盘点次数。$V_j$ 为单轮盘点产生的标签耗材等变动费用，$w$ 为单位人工成本，$T_{s,j}$ 和 $T_{r,j}$ 分别为初次扫描与异常复核所需的累计人工工时。
+
+累计人工工时由参与盘点的各工作人员实际投入时间之和确定。其中，异常复核工时包括标签补扫、实物核查及业务单据核验所需的时间，受到差异编码数量及异常处理难度的共同影响。
+
+\clearpage
+\section{主要结果}
+
+\subsection{两座仓库的作业效率与信息准确率}
+
+Zhang\src{zhangWarehouse2026}在郑州某物流企业的两座仓库中选取等面积区域，分别测试 5,000 件货物的入库、盘点与出库作业。盘点时，一期仓员工逐件扫描条码并手工录入结果，二期仓采用高频 RFID 系统采集货物信息。
+
+\begin{table}[htbp]
+\centering
+\caption{两座仓库各环节的作业用时与信息准确率}
+\label{tab:warehouse}
+\zihao{5}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{一期仓（条形码）}&\multicolumn{2}{c}{二期仓（RFID）}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+作业环节 & 用时（分钟） & 信息准确率 & 用时（分钟） & 信息准确率\\
+\midrule
+入库 & 55 & 89.7\% & 10 & 99.8\%\\
+\textbf{盘点} & \textbf{60} & \textbf{88.9\%} & \textbf{5} & \textbf{99.7\%}\\
+出库 & 50 & 89.6\% & 8 & 99.8\%\\
+\bottomrule
+\end{tabular*}\par
+\smallskip
+\parbox{0.94\linewidth}{\zihao{-5}数据取自文献\cite{zhangWarehouse2026}第 96 页表 1。入库和出库统计信息登记准确率，盘点统计信息核对准确率。}
+\end{table}
+
+以一期仓为基准，二期仓入库、盘点和出库用时分别减少 81.8\%、91.7\% 和 84.0\%（表~\ref{tab:warehouse}）。盘点环节的差异最大，二期仓用时少 55 分钟，信息核对准确率高出 10.8 个百分点。盘点作业以识别和核对货物为主，减少逐件对准条码的操作可能是该环节用时降幅较大的原因之一。
+
+二期仓的 99.7\% 衡量货物信息核对的准确性，涵盖识别和录入环节。两仓建设时期和作业流程均有差异，这组数据反映两套流程的整体表现。根据式~\eqref{eq:cost} 估算人工成本还需各组投入的累计工时，原文未报告短期测试的这项数据。
+
+\subsection{托盘旋转与标签读取率}
+\label{sec:pallet}
+
+Claucherty 等\src{claucherty2025}在五层托盘上测试了两款无源 UHF 标签，识别对象为逐件贴标的铝箔袋装液体商品。静止组和旋转组均从低到高分三阶段扫描，每阶段 60 秒，共 180 秒。
+
+图~\ref{fig:pallet} 显示，第一阶段，标签 1 和标签 2 在旋转组的读取率分别比静止组高 24.7 和 23.2 个百分点，第三阶段差值缩小至 10.8 和 7.0 个百分点。阅读器高度与累计读取时间同步变化，难以分离高度的影响。对于固定货架，可在相同补扫时长下比较换向补扫与原位复扫新增的本区编码数。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\pgfplotsset{
+  reading panel/.style={
+    scale only axis,width=.397\linewidth,height=3.50cm,
+    xmin=.78,xmax=3.22,ymin=58,ymax=104,
+    xtick={1,2,3},xticklabels={第一阶段,第二阶段,第三阶段},
+    ytick={60,70,80,90,100},axis lines*=left,
+    axis line style={draw=black!72,line width=.5pt},
+    tick align=outside,major tick length=2.2pt,tick style={black!72},
+    ymajorgrids,grid style={draw=black!14,line width=.3pt},
+    tick label style={font=\zihao{-5},text=black!85},
+    label style={font=\zihao{5}},clip=false,
+    nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=1]{\pgfplotspointmeta}},
+    every node near coord/.append style={font=\footnotesize,inner sep=1pt,fill=white},
+    error bars/y dir=both,error bars/y explicit,
+    error bars/error bar style={draw=black!85,line width=.42pt},
+    error bars/error mark options={draw=black!72,mark size=3.3pt,line width=.45pt,rotate=90},
+    mark layer=like plot
+  },
+  still/.style={color=staticBlue,thick,mark=*,mark size=1.95pt,
+    mark options={solid,fill=white,draw=staticBlue,line width=1pt},
+    every node near coord/.append style={anchor=north,yshift=-4.0pt,text=staticBlue}},
+  rotating/.style={color=rotOrange,line width=1.2pt,mark=*,mark size=2.1pt,
+    mark options={solid,fill=rotOrange,draw=rotOrange!80!black,line width=.55pt},
+    every node near coord/.append style={anchor=south,yshift=4.0pt,text=rotOrange!60!black}}
+}
+\begin{axis}[reading panel,name=tagone,ylabel={标签读取率（\%）}]
+  \addplot[still] coordinates {
+    (1,65.4) +- (0,0.3) (2,80.7) +- (0,0.8) (3,86.9) +- (0,0.8)};
+  \addplot[rotating] coordinates {
+    (1,90.1) +- (0,0.8) (2,95.4) +- (0,0.5) (3,97.7) +- (0,0.2)};
+\end{axis}
+\begin{axis}[reading panel,name=tagtwo,at={(tagone.south east)},anchor=south west,
+             xshift=.091\linewidth]
+  \addplot[still] coordinates {
+    (1,67.4) +- (0,0.7) (2,86.1) +- (0,1.2) (3,92.7) +- (0,0.7)};
+  \addplot[rotating] coordinates {
+    (1,90.6) +- (0,0.3) (2,96.8) +- (0,0.4) (3,99.7) +- (0,0.1)};
+\end{axis}
+\node[anchor=south west,inner sep=0pt,font=\sffamily\zihao{5}]
+  at ([yshift=6pt]tagone.north west) {\textbf{(a)}\enspace 标签 1};
+\node[anchor=south west,inner sep=0pt,font=\sffamily\zihao{5}]
+  at ([yshift=6pt]tagtwo.north west) {\textbf{(b)}\enspace 标签 2};
+\begin{scope}[shift={($(tagone.south)!.5!(tagtwo.south)+(0,-27pt)$)},font=\zihao{5}]
+  \draw[staticBlue,thick] (-76pt,0)--(-54pt,0);
+  \draw[staticBlue,fill=white,line width=1pt] (-65pt,0) circle (1.95pt);
+  \node[right] at (-52pt,0) {托盘静止};
+  \draw[rotOrange,line width=1.2pt] (8pt,0)--(30pt,0);
+  \draw[rotOrange!80!black,fill=rotOrange,line width=.55pt] (19pt,0) circle (2.1pt);
+  \node[right] at (32pt,0) {托盘旋转};
+\end{scope}
+\end{tikzpicture}
+\caption{静止与旋转条件下五层托盘中两款 UHF 标签的读取率}
+\label{fig:pallet}
+\parbox{0.94\linewidth}{\zihao{-5}据文献\cite{claucherty2025}表 6 绘制。圆点为均值，误差线为标准差（$n=2$）。原文第 2.7 节和表 6 所列第三阶段高度分别为 80.01\,cm 和 60.325\,cm，故按阶段列示。}
+\end{figure}
+
+\subsection{总量核对与编码核对的比较}
+
+沿用第~\ref{sec:inventory-example} 节的算例，设本区 100 箱货物的编码为 A001 至 A100，邻区有一箱 B001。保持货箱位置与账面记录一致，仅改变标签读取结果，按式~\eqref{eq:check} 计算总数差与差异编码数（表~\ref{tab:example}）。
+
+\begin{table}[htbp]
+\centering
+\caption{同一库存条件下四种读取情形的核对结果（算例）}
+\label{tab:example}
+\zihao{5}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lccrrr@{}}
+\toprule
+读取情形 & 应读未读 $U$ & 清单外编码 $X$ & 编码数 $|R|$ & 总数差 $\Delta$ & 差异数 $N$\\
+\midrule
+全部正确 & $\emptyset$ & $\emptyset$ & 100 & 0 & 0\\
+仅漏读 & $\{\mathrm{A037}\}$ & $\emptyset$ & 99 & $-1$ & 1\\
+仅串读 & $\emptyset$ & $\{\mathrm{B001}\}$ & 101 & $+1$ & 1\\
+漏读与串读并存 & $\{\mathrm{A037}\}$ & $\{\mathrm{B001}\}$ & 100 & 0 & 2\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+表~\ref{tab:example} 的首行与末行均有 $\Delta=0$，对应的 $N$ 分别为 0 和 2。后一种情形中，盘点员可按差异清单补扫 A037 并核实 B001 的位置。确认 A037 在本区、B001 在邻区后，只需修正本轮读数。若 B001 实际已移入本区却未登记，同一组初扫读数就对应一笔需要补录的移库业务。
+
+即使 $N=0$，货箱也可能错放。若 A037 错放在邻区但仍被本区天线识别，其余编码均匹配，则 $E=R$。此时，邻区读数中若也出现 A037，跨区重复记录可提示盘点员核实位置。若只有本区天线读到 A037，则需结合库位抽查发现错放。
+
+\subsection{综合分析与结论}
+
+两仓案例中，RFID 仓完成盘点所需的时间较短。托盘实验和编码核对算例进一步说明，扫描条件会影响漏读数量，串读还可能掩盖漏读造成的数量偏差。评估盘点效率时，应将补扫与单据核查所需的工时一并计入。
+
+设 $S=T_{s,\mathrm{BC}}-T_{s,\mathrm{RFID}}$ 为每轮初扫节省的工时，$H=T_{r,\mathrm{RFID}}-T_{r,\mathrm{BC}}$ 为复核新增的工时。以条形码方案为基准，记 RFID 方案的固定费用差和每轮变动费用差为 $\Delta F$ 和 $\Delta V$。由式~\eqref{eq:cost}，$C_{\mathrm{RFID}}<C_{\mathrm{BC}}$ 等价于
+\begin{equation}
+  w(S-H)>\frac{\Delta F}{n}+\Delta V .
+  \label{eq:breakeven}
+\end{equation}
+若 $\Delta F>0$，增加盘点次数可降低每轮分摊的固定费用。但当 $w(S-H)\leq\Delta V$ 时，每轮节省的人工费用至多抵消新增变动费用，增加盘点次数仍无法取得成本优势。对于液体或金属包装密集的库区，可先用代表性托盘试测不同贴标位置和补扫方向，记录初扫与复核工时，再按式~\eqref{eq:breakeven} 判断是否值得部署。
+
+\section{未来展望}
+\label{sec:future}
+
+Alajami 和 Pous\src{alajami2026}开发的 ArmTenna 机器人可调节天线姿态，并结合新识别的标签、接收信号强度和视觉检测结果选择下一处观测位置。在三个库区、150 件带标签物品的实验中，ArmTenna 的地图覆盖率最高达 97\%，对照机器人 Robin50 为 72\%。地图覆盖率衡量空间探索范围，库存复核则需要评价补扫对漏读的纠正效果。
+
+后续可在货箱位置已知的库区，对比固定路线复扫与按差异清单定向补扫。两组采用相同的初扫路线和发射功率，定向组优先复扫集合 $U$ 对应的账面库位。在相同补扫时长下，统计各组初扫漏读货箱中经补扫重新识别的比例和新增串读数，再比较达到相同核验标准所需的人工工时。
+
+\clearpage
+\patchcmd{\thebibliography}{\section*}{\section}{}{}
+\begin{thebibliography}{9}
+\linespread{1.08}\fontsize{10bp}{13bp}\selectfont
+\raggedright
+\setlength{\itemsep}{4pt}\setlength{\parsep}{0pt}
+\input{references/rfid}
+\end{thebibliography}
+
+\section{课程论文与教学内容的相关性说明}
+
+《智能物联网》第八讲第 23、25、28 页分别介绍了 RFID 系统组成、天线极化和标签供能方式。以线极化天线为例，标签朝向会影响极化匹配。本文结合第~\ref{sec:pallet} 节的托盘实验，讨论改变相对朝向对标签读取的影响，并在图~\ref{fig:inventory} 中将换向补扫用于应读未读的货箱。
+
+第十讲第 56、58 页介绍了仓储中的 RFID 信息检索、出入库统计、异常报警和机器人定期排查。本文以表~\ref{tab:example} 中的漏读和串读为例，说明系统如何从盘点读数中筛选异常编码，以及盘点员如何结合实物位置和移库记录判断是否需要更正库存。第~\ref{sec:future} 节进一步提出利用清单安排机器人的补扫顺序。
+
+\end{document}

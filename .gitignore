@@ -12,6 +12,8 @@ wheels/
 .cache/
 .DS_Store
 
+*.pdf
+
 # Generated experiment outputs
 /assignments/02-network-models/results/
 

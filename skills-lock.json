@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "anti-defensive-writing": {
+      "commit": "f516147d017a3fe43ae99192cb89d8261b0c8679",
+      "computedHash": "9ff9038a910d1d4264e071c20204d0aba0b450cc689efa9b8025c7fae6034cc8",
+      "skillPath": "SKILL.md",
+      "source": "Kiterlin/anti-defensive-writing",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
